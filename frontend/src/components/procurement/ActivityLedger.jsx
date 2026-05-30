@@ -43,38 +43,62 @@ export default function ActivityLedger({ logs }) {
           </div>
         ) : (
           <ul className="divide-y divide-stone-100">
-            {logs.map((log) => (
-              <li key={log.id} data-testid={`${PROCUREMENT.activityRow}-${log.id}`} className="px-5 py-3 flex items-start gap-3">
-                <div className="mt-0.5 p-1 rounded-full bg-emerald-100 text-emerald-700">
-                  <Check className="w-3 h-3" strokeWidth={3} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-stone-700">
-                    <span className="font-semibold">{fmtTime(log.timestamp)}:</span>{" "}
-                    Dispatched{" "}
-                    <span className="font-semibold text-stone-900">
-                      {log.mode === "autonomous" ? "autonomous" : "Co-Pilot"}
-                    </span>{" "}
-                    WhatsApp PO to{" "}
-                    <span className="font-semibold text-stone-900">{log.vendor_name}</span>{" "}
-                    for {log.items_summary}.
-                    {log.savings > 0 && (
-                      <>
-                        {" "}
-                        <span className="inline-flex items-center text-emerald-700 font-semibold">
-                          Saved <IndianRupee className="w-3 h-3 mx-0.5" />
-                          {Math.round(log.savings).toLocaleString("en-IN")} vs alt.
-                        </span>
-                      </>
+            {logs.map((log) => {
+              const isNegotiation = log.kind === "negotiation";
+              return (
+                <li
+                  key={log.id}
+                  data-testid={`${PROCUREMENT.activityRow}-${log.id}`}
+                  className="px-5 py-3 flex items-start gap-3"
+                >
+                  <div className={`mt-0.5 p-1 rounded-full ${isNegotiation ? "bg-orange-100 text-orange-700" : "bg-emerald-100 text-emerald-700"}`}>
+                    <Check className="w-3 h-3" strokeWidth={3} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    {isNegotiation ? (
+                      <p className="text-xs text-stone-700">
+                        <span className="font-semibold">{fmtTime(log.timestamp)}:</span>{" "}
+                        Sent <span className="font-semibold text-orange-700">negotiation</span> to{" "}
+                        <span className="font-semibold text-stone-900">{log.vendor_name}</span> on{" "}
+                        <span className="font-semibold text-stone-900">{log.ingredient}</span> ({log.drift_percent}% drift).{" "}
+                        {log.potential_savings > 0 && (
+                          <span className="inline-flex items-center text-emerald-700 font-semibold">
+                            Potential save <IndianRupee className="w-3 h-3 mx-0.5" />
+                            {Math.round(log.potential_savings).toLocaleString("en-IN")}.
+                          </span>
+                        )}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-stone-700">
+                        <span className="font-semibold">{fmtTime(log.timestamp)}:</span>{" "}
+                        Dispatched{" "}
+                        <span className="font-semibold text-stone-900">
+                          {log.mode === "autonomous" ? "autonomous" : "Co-Pilot"}
+                        </span>{" "}
+                        WhatsApp PO to{" "}
+                        <span className="font-semibold text-stone-900">{log.vendor_name}</span>{" "}
+                        for {log.items_summary}.
+                        {log.savings > 0 && (
+                          <>
+                            {" "}
+                            <span className="inline-flex items-center text-emerald-700 font-semibold">
+                              Saved <IndianRupee className="w-3 h-3 mx-0.5" />
+                              {Math.round(log.savings).toLocaleString("en-IN")} vs alt.
+                            </span>
+                          </>
+                        )}
+                      </p>
                     )}
-                  </p>
-                </div>
-                <span className="text-[11px] font-bold text-stone-500 inline-flex items-center shrink-0">
-                  <IndianRupee className="w-3 h-3" />
-                  {Math.round(log.total_cost).toLocaleString("en-IN")}
-                </span>
-              </li>
-            ))}
+                  </div>
+                  {!isNegotiation && (
+                    <span className="text-[11px] font-bold text-stone-500 inline-flex items-center shrink-0">
+                      <IndianRupee className="w-3 h-3" />
+                      {Math.round(log.total_cost).toLocaleString("en-IN")}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

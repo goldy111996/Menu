@@ -5,6 +5,7 @@ import RevenueAtRiskFeed from "./RevenueAtRiskFeed";
 import WhatsAppDraftQueue from "./WhatsAppDraftQueue";
 import ExecutionModeToggle from "./ExecutionModeToggle";
 import ActivityLedger from "./ActivityLedger";
+import NegotiationAssistant from "./NegotiationAssistant";
 import { PROCUREMENT } from "@/constants/testIds";
 
 export default function FulfillmentHub({ items, apiBase }) {
@@ -105,6 +106,9 @@ export default function FulfillmentHub({ items, apiBase }) {
           <WhatsAppDraftQueue drafts={drafts} mode={mode} apiBase={apiBase} onDispatched={handleDispatched} />
         </div>
       </div>
+
+      {/* Negotiation Assistant */}
+      <NegotiationAssistant items={items} apiBase={apiBase} onDispatched={handleDispatched} />
 
       {/* Activity ledger */}
       <ActivityLedger logs={logs} />

@@ -20,6 +20,9 @@ from procurement import (
     build_draft_queue,
     find_vendor_options,
     make_dispatch_record,
+    find_negotiation_candidates,
+    build_negotiation_fallback_message,
+    make_negotiation_record,
 )
 
 ROOT_DIR = Path(__file__).parent
@@ -679,7 +682,7 @@ async def analyze_triggers(payload: dict):
             api_key=llm_key,
             session_id=str(uuid.uuid4()),
             system_message=AI_SYSTEM_PROMPT
-        ).with_model("openai", "gpt-5.4")
+        ).with_model("openai", "gpt-5.2")
 
         prompt = build_ai_prompt(items, metrics)
         user_msg = UserMessage(text=prompt)
@@ -804,6 +807,93 @@ async def set_schedule(payload: dict):
     }
     await db.procurement_config.replace_one({"_id": "scheduler"}, doc, upsert=True)
     return {"enabled": enabled, "cutoff_time": cutoff_time, "updated_at": doc["updated_at"]}
+
+
+# ---------- Negotiation Assistant ----------
+
+NEGOTIATION_SYSTEM_PROMPT = """You are a polite, firm B2B procurement negotiator for Bhatinda Junction, a North Indian restaurant in India.
+Write a short WhatsApp message (3-5 sentences, friendly Hinglish-friendly English) asking the vendor to honour their 30-day baseline price.
+
+CRITICAL: Return ONLY a single JSON object with one key, "message". No markdown, no commentary.
+
+Required format:
+{"message": "Hi <Vendor>, ... Thanks!"}
+
+Rules:
+- Address the vendor by name.
+- Mention the ingredient and the price drift (baseline vs current) using Rs. prefix.
+- Be respectful, reference the partnership, do NOT threaten to switch suppliers.
+- End by saying you'll confirm the order immediately if they can match the earlier rate.
+- 350 characters max for the message body."""
+
+
+@api_router.post("/procurement/negotiation-candidates")
+async def negotiation_candidates(payload: dict):
+    """Surface (vendor, ingredient) pairs whose quote drifted >7% above 30-day baseline."""
+    items = payload.get("items", [])
+    if not items:
+        raise HTTPException(status_code=400, detail="No items provided")
+    snapshot = build_inventory_snapshot(items)
+    candidates = find_negotiation_candidates(snapshot["inventory"])
+    return {
+        "candidates": candidates,
+        "total_potential_savings": round(sum(c["potential_savings"] for c in candidates), 2),
+        "drift_threshold_percent": 7.0,
+    }
+
+
+@api_router.post("/procurement/draft-negotiation")
+async def draft_negotiation(payload: dict):
+    """Use GPT-5.4 to draft a polite counter-offer message for a single candidate."""
+    candidate = payload.get("candidate") or {}
+    if not candidate.get("vendor_id"):
+        raise HTTPException(status_code=400, detail="Missing candidate.vendor_id")
+
+    llm_key = os.environ.get('EMERGENT_LLM_KEY')
+    if not llm_key:
+        return {"message": build_negotiation_fallback_message(candidate), "source": "fallback"}
+
+    try:
+        chat = LlmChat(
+            api_key=llm_key,
+            session_id=str(uuid.uuid4()),
+            system_message=NEGOTIATION_SYSTEM_PROMPT,
+        ).with_model("openai", "gpt-5.2")
+
+        prompt = (
+            f"Vendor: {candidate['vendor_name']}\n"
+            f"Ingredient: {candidate['ingredient']} ({candidate['pack_size']})\n"
+            f"Baseline (30-day avg) unit price: Rs.{candidate['baseline_unit_price']}/{candidate['unit']}\n"
+            f"Today's quote: Rs.{candidate['current_unit_price']}/{candidate['unit']} ({candidate['drift_percent']}% higher)\n"
+            f"Quantity needed: {candidate['packs_needed']} {candidate['pack_size']}\n"
+            f"Total at current quote: Rs.{candidate['current_total_cost']}\n"
+            f"Total at baseline: Rs.{candidate['target_total_cost']}\n"
+            f"Potential savings if they agree: Rs.{candidate['potential_savings']}"
+        )
+        response = await chat.send_message(UserMessage(text=prompt))
+        clean = re.sub(r'```json\s*', '', response)
+        clean = re.sub(r'```\s*', '', clean).strip()
+        data = json.loads(clean)
+        message = data.get("message", "").strip()
+        if not message:
+            raise ValueError("Empty message from LLM")
+        return {"message": message, "source": "gpt-5.2"}
+    except Exception as e:
+        logger.error(f"Negotiation draft error: {e}")
+        return {"message": build_negotiation_fallback_message(candidate), "source": "fallback"}
+
+
+@api_router.post("/procurement/dispatch-negotiation")
+async def dispatch_negotiation(payload: dict):
+    """Simulated WhatsApp negotiation dispatch — logs to procurement_log."""
+    candidate = payload.get("candidate") or {}
+    message = payload.get("message") or ""
+    mode = payload.get("mode", "copilot")
+    if not candidate.get("vendor_id") or not message:
+        raise HTTPException(status_code=400, detail="Missing candidate.vendor_id or message")
+    record = make_negotiation_record(candidate, message, mode=mode)
+    await db.procurement_log.insert_one({**record, "_id": record["id"]})
+    return {"status": "dispatched", "record": record}
 
 
 app.include_router(api_router)

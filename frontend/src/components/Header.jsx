@@ -35,7 +35,7 @@ export default function Header({ onBack, onRefresh, loadingTriggers }) {
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex items-center gap-1.5 text-xs text-stone-500 bg-stone-50 border border-stone-200 rounded-full px-3 py-1">
             <Cpu className="w-3.5 h-3.5 text-orange-500" />
-            <span>GPT-5.4 Active</span>
+            <span>GPT-5.2 Active</span>
           </div>
           <button
             data-testid={DASHBOARD.refreshBtn}

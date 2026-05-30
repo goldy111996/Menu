@@ -65,4 +65,8 @@ export const PROCUREMENT = {
   schedulerSave: "scheduler-save-btn",
   activityLedger: "activity-ledger",
   activityRow: "activity-row",
+  negotiationPanel: "negotiation-assistant-panel",
+  negotiationCard: "negotiation-card",
+  draftNegotiationBtn: "draft-negotiation-btn",
+  sendNegotiationBtn: "send-negotiation-btn",
 };

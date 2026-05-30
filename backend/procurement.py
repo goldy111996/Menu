@@ -435,3 +435,113 @@ def make_dispatch_record(draft: dict, mode: str = "copilot") -> dict:
         "status": "dispatched",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+
+# =============================================================
+# NEGOTIATION BASELINES — 30-day historical avg unit prices
+# =============================================================
+# Drift = (current_unit_price - baseline_unit_price) / baseline_unit_price
+# Negotiation Assistant flags any (vendor, ingredient) drifting >NEGOTIATION_DRIFT_THRESHOLD up.
+# Below we hand-pick 6 baselines so the demo shows meaningful candidates.
+# All other vendor/ingredient combinations default to current price (no drift).
+NEGOTIATION_DRIFT_THRESHOLD = 0.07  # 7%
+
+# Keyed by (vendor_id, ingredient_display_name) — same display name as in catalog["ingredient"]
+NEGOTIATION_BASELINES: dict[tuple[str, str], float] = {
+    ("patel-dairy", "Fresh Cream"): 320.0,        # current 355  →  +10.9%
+    ("patel-dairy", "Butter"): 555.0,             # current 610/kg → +9.9%  (610 = 305/0.5)
+    ("sunrise-poultry", "Chicken Leg Quarter"): 270.0,  # current 290  → +7.4%
+    ("royal-spices", "Tandoori Spices"): 850.0,   # current 950  →  +11.8%
+    ("krishna-mandi", "Tomatoes"): 30.0,          # current 34/kg → +13.3%
+    ("janta-mandi", "Bell Peppers"): 78.0,        # current 85/kg → +9.0%
+}
+
+
+def find_negotiation_candidates(inventory: list[dict]) -> list[dict]:
+    """
+    Identify (vendor, ingredient) pairs whose chosen cheapest quote has drifted >7%
+    above its 30-day baseline. Returns ranked list (largest drift first) with the
+    savings opportunity if vendor agrees to baseline price.
+
+    Multiple recipe ingredients can map to the same vendor catalog entry
+    (e.g. "Butter" + "Butter Topping" both → Balaji Butter). We dedupe by
+    (vendor_id, catalog ingredient) and keep the candidate with the largest
+    packs_needed (cumulative savings opportunity).
+    """
+    by_key: dict[tuple[str, str], dict] = {}
+    for entry in inventory:
+        cv = entry.get("cheapest_vendor")
+        if not cv:
+            continue
+        key = (cv["vendor_id"], cv["ingredient"])
+        baseline = NEGOTIATION_BASELINES.get(key)
+        if baseline is None:
+            continue
+        current_unit = cv["unit_price"]
+        if baseline <= 0:
+            continue
+        drift = (current_unit - baseline) / baseline
+        if drift <= NEGOTIATION_DRIFT_THRESHOLD:
+            continue
+
+        baseline_pack_price = round(baseline * cv["pack_units"], 2)
+        baseline_total = round(cv["packs_needed"] * baseline_pack_price, 2)
+        potential_savings = round(cv["total_cost"] - baseline_total, 2)
+
+        cand = {
+            "vendor_id": cv["vendor_id"],
+            "vendor_name": cv["vendor_name"],
+            "whatsapp": cv["whatsapp"],
+            "ingredient": cv["ingredient"],
+            "pack_size": cv["pack_size"],
+            "pack_units": cv["pack_units"],
+            "unit": cv["unit"],
+            "current_unit_price": current_unit,
+            "baseline_unit_price": baseline,
+            "drift_percent": round(drift * 100, 1),
+            "packs_needed": cv["packs_needed"],
+            "current_total_cost": cv["total_cost"],
+            "target_total_cost": baseline_total,
+            "potential_savings": potential_savings,
+            "ingredient_status": entry.get("status"),
+        }
+        # Keep the entry with the largest order size for this (vendor, ingredient).
+        prev = by_key.get(key)
+        if prev is None or cand["packs_needed"] > prev["packs_needed"]:
+            by_key[key] = cand
+
+    candidates = sorted(by_key.values(), key=lambda c: -c["drift_percent"])
+    return candidates
+
+
+def build_negotiation_fallback_message(candidate: dict, restaurant_name: str = RESTAURANT_NAME) -> str:
+    """Deterministic fallback when the LLM is unavailable."""
+    return (
+        f"Hi {candidate['vendor_name']} team, this is {restaurant_name}. "
+        f"We really value our partnership and have been ordering {candidate['ingredient']} from you consistently. "
+        f"Quick note — our records show your last 30-day average for {candidate['ingredient']} was "
+        f"Rs.{int(candidate['baseline_unit_price'])}/{candidate['unit']}, but today's quote is "
+        f"Rs.{int(candidate['current_unit_price'])}/{candidate['unit']} ({candidate['drift_percent']}% higher). "
+        f"For our next pickup of {candidate['packs_needed']} {candidate['pack_size']}, could you honour the earlier rate? "
+        f"Happy to confirm the order immediately if you can match it. Thanks!"
+    )
+
+
+def make_negotiation_record(candidate: dict, message: str, mode: str = "copilot") -> dict:
+    """Build an activity-ledger record after a (simulated) negotiation dispatch."""
+    return {
+        "id": str(uuid.uuid4()),
+        "kind": "negotiation",
+        "vendor_id": candidate["vendor_id"],
+        "vendor_name": candidate["vendor_name"],
+        "whatsapp": candidate["whatsapp"],
+        "mode": mode,
+        "ingredient": candidate["ingredient"],
+        "drift_percent": candidate["drift_percent"],
+        "current_unit_price": candidate["current_unit_price"],
+        "baseline_unit_price": candidate["baseline_unit_price"],
+        "potential_savings": candidate["potential_savings"],
+        "message": message,
+        "status": "dispatched",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
