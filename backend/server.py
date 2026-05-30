@@ -844,7 +844,7 @@ async def negotiation_candidates(payload: dict):
 
 @api_router.post("/procurement/draft-negotiation")
 async def draft_negotiation(payload: dict):
-    """Use GPT-5.4 to draft a polite counter-offer message for a single candidate."""
+    """Use GPT-5.2 to draft a polite counter-offer message for a single candidate."""
     candidate = payload.get("candidate") or {}
     if not candidate.get("vendor_id"):
         raise HTTPException(status_code=400, detail="Missing candidate.vendor_id")

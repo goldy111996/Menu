@@ -95,9 +95,17 @@ seeds, least-cost routing, WhatsApp draft message builder).
 - Activity Ledger persistence in MongoDB `procurement_log`
 - Scheduler config persistence in MongoDB `procurement_config`
 
+### v2.1 — Negotiation Assistant (May 2026) ✅
+- Hand-curated 30-day baseline prices for 6 (vendor, ingredient) pairs
+- `find_negotiation_candidates` flags any cheapest-vendor quote drifting >7% above baseline
+- GPT-5.2 (Emergent Universal Key) drafts a polite WhatsApp counter-offer per candidate
+- Deterministic fallback message when LLM is unavailable
+- One-click "Send Counter-Offer" → simulated dispatch logged with `kind='negotiation'` in `procurement_log`
+- Activity Ledger renders negotiation events distinctly with drift % and potential savings
+
 ### Test Results
-- Backend: 100% (20/20 — 9 new procurement + 11 regression)
-- Frontend: 100% on all required flows (tab switch, risk feed, vendor grid, draft → dispatch, scheduler)
+- v2 Backend: 20/20, Frontend: 100%
+- v2.1 Backend: 16/16 (7 new negotiation + 9 procurement regression), Frontend: 100%
 
 ---
 
