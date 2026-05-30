@@ -14,6 +14,13 @@ from pathlib import Path
 from typing import Any, Optional
 from datetime import datetime, timezone
 from emergentintegrations.llm.chat import LlmChat, UserMessage
+from procurement import (
+    DEMO_VENDORS,
+    build_inventory_snapshot,
+    build_draft_queue,
+    find_vendor_options,
+    make_dispatch_record,
+)
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -716,6 +723,87 @@ async def log_action(payload: dict):
 async def get_action_logs():
     logs = await db.action_logs.find({}, {"_id": 0}).sort("timestamp", -1).to_list(50)
     return logs
+
+
+# =====================
+# PROCUREMENT / SUPPLY CHAIN
+# =====================
+
+@api_router.get("/procurement/vendors")
+async def get_vendors():
+    """Return the static vendor catalog used for demo + reference."""
+    return {"vendors": DEMO_VENDORS}
+
+
+@api_router.post("/procurement/inventory")
+async def procurement_inventory(payload: dict):
+    """
+    Build a live inventory snapshot from the supplied items.
+    Includes burn rate, hours-to-stockout, revenue-at-risk, vendor options,
+    cheapest compliant vendor, and a ready-to-dispatch draft queue.
+    """
+    items = payload.get("items", [])
+    if not items:
+        raise HTTPException(status_code=400, detail="No items provided")
+    snapshot = build_inventory_snapshot(items)
+    drafts = build_draft_queue(snapshot["inventory"])
+    return {
+        "inventory": snapshot["inventory"],
+        "summary": snapshot["summary"],
+        "draft_queue": drafts,
+    }
+
+
+@api_router.get("/procurement/vendor-comparison/{ingredient}")
+async def vendor_comparison(ingredient: str):
+    """Return all matching vendor options for a single ingredient, cheapest first."""
+    options = find_vendor_options(ingredient)
+    return {"ingredient": ingredient, "options": options}
+
+
+@api_router.post("/procurement/dispatch")
+async def dispatch_order(payload: dict):
+    """
+    Simulated WhatsApp dispatch. Accepts a draft object built by /inventory and
+    logs it to the activity ledger (MongoDB collection: procurement_log).
+    """
+    draft = payload.get("draft") or {}
+    mode = payload.get("mode", "copilot")
+    if not draft.get("vendor_id"):
+        raise HTTPException(status_code=400, detail="Missing draft.vendor_id")
+    record = make_dispatch_record(draft, mode=mode)
+    await db.procurement_log.insert_one({**record, "_id": record["id"]})
+    return {"status": "dispatched", "record": record}
+
+
+@api_router.get("/procurement/activity-log")
+async def get_activity_log():
+    logs = await db.procurement_log.find({}, {"_id": 0}).sort("timestamp", -1).to_list(50)
+    return {"logs": logs}
+
+
+@api_router.get("/procurement/schedule")
+async def get_schedule():
+    doc = await db.procurement_config.find_one({"_id": "scheduler"}, {"_id": 0}) or {}
+    return {
+        "enabled": doc.get("enabled", False),
+        "cutoff_time": doc.get("cutoff_time", "23:00"),
+        "updated_at": doc.get("updated_at"),
+    }
+
+
+@api_router.post("/procurement/schedule")
+async def set_schedule(payload: dict):
+    enabled = bool(payload.get("enabled", False))
+    cutoff_time = str(payload.get("cutoff_time", "23:00"))
+    doc = {
+        "_id": "scheduler",
+        "enabled": enabled,
+        "cutoff_time": cutoff_time,
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.procurement_config.replace_one({"_id": "scheduler"}, doc, upsert=True)
+    return {"enabled": enabled, "cutoff_time": cutoff_time, "updated_at": doc["updated_at"]}
 
 
 app.include_router(api_router)

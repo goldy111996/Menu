@@ -116,6 +116,25 @@ h1, h2, h3, h4, h5, h6 {
   outline: none !important;
 }
 
+/* Pulse for critical alerts */
+@keyframes pulseAmber {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+  50%      { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+}
+.pulse-critical {
+  animation: pulseAmber 1.8s infinite;
+}
+
+/* Slide-in for draft cards */
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-right {
+  animation: slideRight 0.4s ease-out forwards;
+  opacity: 0;
+}
+
 @layer base {
   [data-debug-wrapper="true"] {
     display: contents !important;

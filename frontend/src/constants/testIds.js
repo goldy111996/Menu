@@ -42,3 +42,27 @@ export const ACTION = {
   deployBtn: "action-deploy-btn",
   confirmModal: "action-confirm-modal",
 };
+
+export const PROCUREMENT = {
+  page: "fulfillment-hub-page",
+  tabMatrix: "view-tab-matrix",
+  tabHub: "view-tab-fulfillment-hub",
+  riskFeed: "revenue-at-risk-feed",
+  riskRow: "risk-row",
+  expandVendorBtn: "expand-vendor-grid-btn",
+  vendorGrid: "vendor-comparison-grid",
+  vendorRow: "vendor-row",
+  cheapestBadge: "cheapest-vendor-badge",
+  draftQueue: "whatsapp-draft-queue",
+  draftCard: "whatsapp-draft-card",
+  approveBtn: "approve-and-send-btn",
+  modeToggle: "execution-mode-toggle",
+  copilotMode: "mode-copilot",
+  autonomousMode: "mode-autonomous",
+  schedulerWidget: "scheduler-widget",
+  schedulerEnable: "scheduler-enable-switch",
+  schedulerTime: "scheduler-time-input",
+  schedulerSave: "scheduler-save-btn",
+  activityLedger: "activity-ledger",
+  activityRow: "activity-row",
+};
