@@ -1,54 +1,76 @@
-import { useEffect } from "react";
+import React, { useState, useCallback } from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Toaster } from "@/components/ui/sonner";
+import UploadPage from "@/pages/UploadPage";
+import DashboardPage from "@/pages/DashboardPage";
 import axios from "axios";
-import { HOME } from "@/constants/testIds";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+function AppContent() {
+  const navigate = useNavigate();
+  const [dashboardData, setDashboardData] = useState(null);
+  const [aiTriggers, setAiTriggers] = useState(null);
+  const [loadingTriggers, setLoadingTriggers] = useState(false);
 
-  useEffect(() => {
-    helloWorldApi();
+  const fetchAiTriggers = useCallback(async (items, metrics) => {
+    setLoadingTriggers(true);
+    try {
+      const res = await axios.post(`${API}/analyze-triggers`, { items, metrics });
+      setAiTriggers(res.data);
+    } catch (err) {
+      console.error("AI triggers error:", err);
+    } finally {
+      setLoadingTriggers(false);
+    }
   }, []);
 
+  const handleDataLoaded = useCallback((data) => {
+    setDashboardData(data);
+    setAiTriggers(null);
+    navigate("/dashboard");
+    fetchAiTriggers(data.items, data.metrics);
+  }, [navigate, fetchAiTriggers]);
+
+  const handleRefreshTriggers = useCallback(() => {
+    if (dashboardData) {
+      fetchAiTriggers(dashboardData.items, dashboardData.metrics);
+    }
+  }, [dashboardData, fetchAiTriggers]);
+
+  const handleBackToUpload = useCallback(() => {
+    navigate("/");
+  }, [navigate]);
+
   return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
+    <Routes>
+      <Route path="/" element={<UploadPage onDataLoaded={handleDataLoaded} apiBase={API} />} />
+      <Route
+        path="/dashboard"
+        element={
+          <DashboardPage
+            dashboardData={dashboardData}
+            aiTriggers={aiTriggers}
+            loadingTriggers={loadingTriggers}
+            onRefreshTriggers={handleRefreshTriggers}
+            onBack={handleBackToUpload}
+            apiBase={API}
+          />
+        }
+      />
+    </Routes>
   );
-};
+}
 
 function App() {
   return (
     <div className="App">
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
+        <AppContent />
       </BrowserRouter>
+      <Toaster position="top-right" richColors />
     </div>
   );
 }
