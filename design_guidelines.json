@@ -1,0 +1,141 @@
+{
+  "project_name": "Autonomous Restaurant AI Menu Agent",
+  "theme_and_archetype": {
+    "theme": "Light",
+    "archetype": "Archetype 1 (Organic & Earthy)",
+    "description": "A clean, high-contrast B2B dashboard for North Indian restaurant operators. It uses a pristine bone-white base with warm, spicy accents (Saffron, Amber) to evoke food without compromising data clarity. Premium, analytical, and highly scannable.",
+    "forbidden_colors": ["#1B93A4", "#7351B7", "#9D4CDD"],
+    "forbidden_fonts": ["Inter", "Roboto", "Open Sans", "Space Grotesk"]
+  },
+  "typography": {
+    "import_instruction": "Add to main CSS or via next/font: @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap');",
+    "headings": {
+      "font_family": "'Outfit', sans-serif",
+      "styling": "tracking-tight text-slate-900",
+      "h1": "text-4xl sm:text-5xl font-semibold tracking-tighter",
+      "h2": "text-2xl sm:text-3xl font-medium tracking-tight",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "h4": "text-lg sm:text-xl font-medium"
+    },
+    "body": {
+      "font_family": "'IBM Plex Sans', sans-serif",
+      "styling": "text-base text-slate-600 leading-relaxed",
+      "small": "text-sm text-slate-500",
+      "overline": "text-xs font-semibold uppercase tracking-[0.2em] text-slate-500"
+    }
+  },
+  "color_palette": {
+    "backgrounds": {
+      "app_bg": "bg-[#F9F9F8]",
+      "card_surface": "bg-white",
+      "panel_surface": "bg-[#FAFAFA]"
+    },
+    "text": {
+      "primary": "text-[#1C1917]",
+      "secondary": "text-[#57534E]",
+      "tertiary": "text-[#A8A29E]"
+    },
+    "borders": {
+      "default": "border-[#E7E5E4]",
+      "focus": "focus:border-[#EA580C]"
+    },
+    "brand_accents": {
+      "primary": "#EA580C",
+      "primary_hover": "#C2410C",
+      "terracotta": "#E05C36"
+    },
+    "functional": {
+      "emerald_stars": "#10B981",
+      "amber_warnings": "#F59E0B",
+      "red_risks": "#EF4444",
+      "blue_info": "#3B82F6"
+    }
+  },
+  "layout_and_spacing": {
+    "strategy": "The 'Control Room' Grid - High density, scan-friendly, utilizing every pixel logically.",
+    "container_padding": "p-6 md:p-8",
+    "card_padding": "p-6",
+    "gap_system": "gap-4 md:gap-6",
+    "border_radius": "rounded-xl for cards, rounded-full for pill badges",
+    "shadows": {
+      "ambient": "shadow-sm shadow-stone-200/50",
+      "hover": "hover:shadow-md hover:shadow-stone-200/50 transition-shadow duration-300",
+      "dropdown": "shadow-lg shadow-stone-200/50"
+    }
+  },
+  "component_guidelines": {
+    "cards": "Go flat, solid bg-white with 1px border-stone-200. Avoid heavy shadows. Ensure h-full for grid alignment.",
+    "buttons": "Primary: bg-orange-600 text-white hover:bg-orange-700. Secondary: bg-white text-stone-700 border border-stone-200 hover:bg-stone-50.",
+    "badges": "Pill shape (rounded-full), bold text, subtle background tint (e.g., bg-emerald-50 text-emerald-700 border border-emerald-200).",
+    "tables_lists": "Left-aligned content, tabular-nums for financial data. Generous row padding.",
+    "charts": "Use Recharts. Scatter plot nodes MUST be clickable. Use custom tooltips mimicking the card style. Grid lines should be very faint (stroke='#E7E5E4')."
+  },
+  "pages": {
+    "Landing_Upload_Page": {
+      "layout": "Center-focused bento layout.",
+      "visuals": "Use the 'upload_empty_state_bg' as a subtle full-cover background layer (opacity-50) behind a frosted glassmorphism card (backdrop-blur-xl bg-white/80).",
+      "elements": [
+        "Brand Logo (Bhatinda Junction)",
+        "Drag-and-drop zone with dashed border, hover state (border-orange-500 bg-orange-50/50).",
+        "'Load Demo Data' button positioned prominently below upload zone."
+      ]
+    },
+    "Main_Dashboard": {
+      "layout_grid": "grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6",
+      "top_section": "4 Executive Summary Metric Cards (col-span-1 md:col-span-3 each). Metrics: AOV, GMV, Repeat Customer Rate, Stock Risk Alerts.",
+      "center_section": "Interactive Menu Matrix Scatter Plot (col-span-full lg:col-span-8). 4 Quadrants clearly labeled (Stars, Puzzles, Plowhorses, Dogs).",
+      "side_bottom_section": "Action Triggers Control Center (col-span-full lg:col-span-4). Uses Shadcn Tabs (Max AOV, Margin, Retention, Stock).",
+      "action_trigger_cards": "AI-generated recommendations. Clean list format. Each action has an execution button that triggers a Shadcn toast/modal."
+    },
+    "Item_Detail_Side_Panel": {
+      "behavior": "Slides in from right (Sheet component) when a scatter plot node is clicked.",
+      "content": "Recipe cost breakdown, historical sales trends (small sparkline), ingredient stock status.",
+      "overlay": "bg-stone-900/20 backdrop-blur-sm"
+    }
+  },
+  "motion_and_interaction": {
+    "hover_states": "All clickable elements must have hover states (color shift, -translate-y-px on cards, scale-105 on scatter plot nodes).",
+    "transitions": "Use 'transition-all duration-300 ease-out'.",
+    "page_load": "Staggered fade-up for dashboard cards using framer-motion or simple CSS animation.",
+    "toast_modal": "Action confirmations must use Sonner toast with a success checkmark."
+  },
+  "icons_and_assets": {
+    "library": "lucide-react",
+    "style": "Stroke width 1.5, standard sizing (w-5 h-5 for inline, w-8 h-8 for card hero icons).",
+    "specific_icons": "TrendingUp (AOV), DollarSign (GMV), Users (Retention), AlertTriangle (Stock Risk)."
+  },
+  "image_urls": [
+    {
+      "slug": "bhatinda_junction_logo",
+      "url": "https://static.prod-images.emergentagent.com/jobs/6785e61d-98e2-403d-8381-0ac278214009/images/97a3b5508fca9b9ac7a4a7e605014a2426d049bae0ade83821669c0b5287b543.png",
+      "description": "Minimalist premium logo for 'Bhatinda Junction'. Use on the upload page and dashboard header.",
+      "category": "logo"
+    },
+    {
+      "slug": "upload_empty_state_bg",
+      "url": "https://static.prod-images.emergentagent.com/jobs/6785e61d-98e2-403d-8381-0ac278214009/images/0c09d4aa88534422f0e941e82c8e690c32396bc2778a70b80923b75bfb388fc1.png",
+      "description": "Abstract geometric background with warm spice colors. Use as absolute positioned background for the Upload screen.",
+      "category": "background"
+    },
+    {
+      "slug": "spices_flatlay",
+      "url": "https://images.unsplash.com/photo-1631515242808-497c3fbd3972?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxub3J0aCUyMGluZGlhbiUyMHNwaWNlcyUyMGZsYXRsYXklMjB3aGl0ZSUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzgwMTM1NjcyfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Alternative warm background texture if needed for marketing sections.",
+      "category": "texture"
+    }
+  ],
+  "accessibility_and_testing": {
+    "contrast": "Ensure all text meets APCA/WCAG AA contrast. Never use grey text on colored badges unless dark enough.",
+    "testing_attributes": "CRITICAL: Add `data-testid` to all interactive elements (e.g., `data-testid='upload-dropzone'`, `data-testid='demo-data-btn'`, `data-testid='scatter-node-samosa'`)."
+  },
+  "instructions_to_main_agent": [
+    "Install Google Fonts 'Outfit' and 'IBM Plex Sans'.",
+    "Use Shadcn UI (Card, Button, Tabs, Sheet, Toast/Sonner, Badge).",
+    "Build the scatter plot using Recharts, ensuring a 4-quadrant layout via reference lines or background boxes.",
+    "For the scatter nodes, apply different fill colors based on their quadrant (Emerald, Amber, Red).",
+    "Implement simulated data states so clicking 'Load Demo Data' instantly populates the dashboard.",
+    "Do NOT use HTML <input type='file'> default styling. Use a styled custom div with drag-events.",
+    "Ensure all metric numbers are right-aligned or tabular-nums for easy scanning.",
+    "Follow strictly the provided color palette. Do not inject default blue or purple."
+  ]
+}
