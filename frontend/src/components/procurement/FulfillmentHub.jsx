@@ -5,6 +5,7 @@ import RevenueAtRiskFeed from "./RevenueAtRiskFeed";
 import WhatsAppDraftQueue from "./WhatsAppDraftQueue";
 import ExecutionModeToggle from "./ExecutionModeToggle";
 import ActivityLedger from "./ActivityLedger";
+import { PROCUREMENT } from "@/constants/testIds";
 
 export default function FulfillmentHub({ items, apiBase }) {
   const [loading, setLoading] = useState(true);
@@ -59,7 +60,7 @@ export default function FulfillmentHub({ items, apiBase }) {
   }
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <div data-testid={PROCUREMENT.page} className="space-y-6 animate-fade-up">
       {/* Hero strip */}
       <div className="rounded-2xl bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 text-white px-6 py-5 flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3">
