@@ -1,0 +1,44 @@
+export const HOME = {
+  emergentLink: "emergent-link",
+};
+
+export const UPLOAD = {
+  page: "upload-page",
+  menuDropzone: "menu-dropzone",
+  ordersDropzone: "orders-dropzone",
+  ingredientsDropzone: "ingredients-dropzone",
+  demoDataBtn: "demo-data-btn",
+  processBtn: "process-upload-btn",
+  menuFileInput: "menu-file-input",
+  ordersFileInput: "orders-file-input",
+  ingredientsFileInput: "ingredients-file-input",
+};
+
+export const DASHBOARD = {
+  page: "dashboard-page",
+  backBtn: "back-to-upload-btn",
+  refreshBtn: "refresh-ai-insights-btn",
+  aovCard: "metric-card-aov",
+  gmvCard: "metric-card-gmv",
+  retentionCard: "metric-card-retention",
+  stockCard: "metric-card-stock",
+  menuMatrix: "menu-matrix-chart",
+  scatterPlot: "scatter-plot",
+  actionTriggers: "action-triggers-panel",
+  tabAovGmv: "tab-aov-gmv",
+  tabMargin: "tab-margin-recovery",
+  tabRetention: "tab-retention",
+  tabStock: "tab-stock-guard",
+};
+
+export const ITEM_PANEL = {
+  sheet: "item-detail-sheet",
+  closeBtn: "item-panel-close-btn",
+  ingredientTable: "ingredient-cost-table",
+  trendChart: "weekly-trend-chart",
+};
+
+export const ACTION = {
+  deployBtn: "action-deploy-btn",
+  confirmModal: "action-confirm-modal",
+};
